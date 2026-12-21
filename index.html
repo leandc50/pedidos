@@ -1,0 +1,600 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#10251f">
+<title>Pedidos · Mi pollería</title>
+<style>
+  :root{
+    --bg:#101b18;--bg2:#182923;--glass:rgba(255,255,255,.075);--glass2:rgba(255,255,255,.11);
+    --line:rgba(255,255,255,.13);--text:#f3f7f4;--muted:#aebeb5;--green:#5bd49a;--green2:#26a875;
+    --yellow:#f5c66b;--blue:#7dbdff;--red:#ff8585;--shadow:0 18px 50px rgba(0,0,0,.28);--radius:20px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+    background:radial-gradient(ellipse at 12% 8%,rgba(48,148,111,.27),transparent 32%),radial-gradient(ellipse at 90% 5%,rgba(47,111,139,.22),transparent 30%),linear-gradient(145deg,#0d1714,#14231e 55%,#101b18);}
+  button,input,select,textarea{font:inherit}
+  button{cursor:pointer}
+  .app{max-width:1480px;margin:0 auto;padding:24px clamp(12px,3vw,34px) 40px}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:20px}
+  .brand{display:flex;align-items:center;gap:13px;min-width:0}
+  .brandmark{width:48px;height:48px;display:grid;place-items:center;border-radius:16px;background:linear-gradient(145deg,rgba(91,212,154,.30),rgba(91,212,154,.09));border:1px solid rgba(130,242,184,.25);font-size:25px;box-shadow:inset 0 1px 0 rgba(255,255,255,.17)}
+  .brand h1{font-size:clamp(19px,2.5vw,26px);margin:0;letter-spacing:-.6px}
+  .brand p{margin:3px 0 0;color:var(--muted);font-size:12px}
+  .today{color:var(--muted);font-size:13px;text-align:right}
+  .nav-wrap{padding:8px;border:1px solid var(--line);border-radius:18px;background:rgba(255,255,255,.055);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:var(--shadow);margin-bottom:20px}
+  .nav{display:flex;gap:7px;flex-wrap:wrap}
+  .nav-btn{border:1px solid transparent;background:transparent;color:var(--muted);padding:11px 16px;border-radius:13px;font-weight:650;font-size:13px;transition:.18s}
+  .nav-btn:hover{background:rgba(255,255,255,.07);color:var(--text)}
+  .nav-btn.active{background:linear-gradient(135deg,rgba(91,212,154,.23),rgba(91,212,154,.10));color:#eafff3;border-color:rgba(91,212,154,.25);box-shadow:inset 0 1px 0 rgba(255,255,255,.10)}
+  .view{display:none}.view.active{display:block;animation:appear .18s ease-out}@keyframes appear{from{opacity:.55;transform:translateY(4px)}to{opacity:1;transform:none}}
+  .glass{background:linear-gradient(145deg,rgba(255,255,255,.105),rgba(255,255,255,.045));border:1px solid var(--line);border-radius:var(--radius);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);box-shadow:var(--shadow)}
+  .section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;margin:4px 2px 16px}
+  .section-head h2{font-size:22px;letter-spacing:-.5px;margin:0}.section-head p{color:var(--muted);margin:5px 0 0;font-size:13px}
+  .btn{border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:rgba(255,255,255,.07);color:var(--text);font-weight:650;font-size:13px;transition:.16s}
+  .btn:hover{background:rgba(255,255,255,.13);transform:translateY(-1px)}
+  .btn.primary{background:linear-gradient(135deg,#52cb91,#259d70);border-color:rgba(155,255,205,.35);color:#082117;box-shadow:0 7px 22px rgba(38,168,117,.2)}
+  .btn.primary:hover{filter:brightness(1.06)}.btn.danger{color:#ffdede;border-color:rgba(255,133,133,.3);background:rgba(255,80,80,.09)}.btn.small{padding:7px 10px;font-size:12px}
+  .field{display:flex;flex-direction:column;gap:7px;min-width:0}.field label{color:#dbe8e0;font-size:12px;font-weight:650}.field input,.field select,.field textarea,.searchbox{width:100%;border:1px solid rgba(255,255,255,.14);border-radius:11px;background:rgba(8,18,14,.42);color:var(--text);padding:11px 12px;outline:none;min-width:0}
+  .field input:focus,.field select:focus,.field textarea:focus,.searchbox:focus{border-color:rgba(91,212,154,.65);box-shadow:0 0 0 3px rgba(91,212,154,.10)}
+  .field input::placeholder,.field textarea::placeholder,.searchbox::placeholder{color:#80948a}.field select option{background:#172720;color:#fff}.field textarea{resize:vertical;min-height:72px}
+  .muted{color:var(--muted)}.hint{font-size:11px;color:var(--muted);line-height:1.5}.hidden{display:none!important}
+  .orders-layout{display:grid;grid-template-columns:minmax(290px,.9fr) minmax(360px,1.35fr);gap:16px;align-items:start}
+  .orders-panel,.detail-panel{padding:17px;min-width:0}.panel-title{font-weight:750;font-size:15px;margin:0 0 13px}
+  .search-row{display:flex;gap:8px;margin-bottom:12px}.search-row .searchbox{flex:1}
+  .filter-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:13px}.filter{border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.045);color:var(--muted);padding:7px 10px;font-size:11px;font-weight:700}.filter.active{background:rgba(91,212,154,.16);color:#dfffee;border-color:rgba(91,212,154,.28)}
+  .order-list{display:flex;flex-direction:column;gap:8px;max-height:640px;overflow:auto;padding-right:3px}
+  .order-card{width:100%;text-align:left;display:block;border:1px solid rgba(255,255,255,.09);border-radius:14px;background:rgba(255,255,255,.045);color:var(--text);padding:12px;transition:.16s}
+  .order-card:hover{background:rgba(255,255,255,.085);border-color:rgba(255,255,255,.18)}.order-card.selected{background:rgba(91,212,154,.12);border-color:rgba(91,212,154,.4)}
+  .order-card-top,.order-card-bottom{display:flex;justify-content:space-between;align-items:center;gap:10px}.order-name{font-weight:750;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.order-number{font-size:10px;color:var(--muted)}
+  .order-preview{font-size:11px;color:var(--muted);margin:6px 0 9px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.order-amount{font-size:13px;font-weight:800}.order-time{font-size:10px;color:var(--muted)}
+  .status,.pay-status{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:5px 8px;font-size:10px;font-weight:750;white-space:nowrap;border:1px solid transparent}
+  .status.nuevo{background:rgba(125,189,255,.13);color:#b8dcff;border-color:rgba(125,189,255,.19)}.status.preparacion{background:rgba(245,198,107,.13);color:#ffdda0;border-color:rgba(245,198,107,.2)}.status.listo{background:rgba(91,212,154,.14);color:#b8ffd8;border-color:rgba(91,212,154,.2)}.status.entregado{background:rgba(255,255,255,.08);color:#d8e0da;border-color:rgba(255,255,255,.12)}.status.cancelado{background:rgba(255,133,133,.12);color:#ffc3c3;border-color:rgba(255,133,133,.2)}
+  .pay-status.paid{color:#b8ffd8;background:rgba(91,212,154,.12)}.pay-status.partial{color:#ffdda0;background:rgba(245,198,107,.12)}.pay-status.pending{color:#ffc3c3;background:rgba(255,133,133,.10)}
+  .empty{border:1px dashed rgba(255,255,255,.17);border-radius:14px;padding:28px 16px;text-align:center;color:var(--muted);font-size:13px;line-height:1.6}
+  .empty strong{display:block;color:#e7f1eb;margin-bottom:5px}
+  .detail-empty{min-height:390px;display:grid;place-items:center;text-align:center;color:var(--muted);padding:25px}.detail-empty .emoji{font-size:42px;margin-bottom:10px}
+  .detail-header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding-bottom:15px;border-bottom:1px solid var(--line)}.detail-header h3{font-size:19px;margin:0}.detail-header p{font-size:11px;color:var(--muted);margin:5px 0 0}
+  .detail-block{padding:15px 0;border-bottom:1px solid rgba(255,255,255,.09)}.detail-block:last-child{border-bottom:0}.detail-block h4{font-size:11px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);margin:0 0 10px}
+  .info-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.info-cell{font-size:12px;line-height:1.5}.info-cell strong{display:block;font-size:10px;color:var(--muted);font-weight:600}
+  .detail-line{display:flex;justify-content:space-between;gap:10px;font-size:12px;padding:6px 0}.detail-line span:last-child{font-weight:700;text-align:right}.total-line{font-size:16px;font-weight:850;border-top:1px solid var(--line);margin-top:7px;padding-top:12px}
+  .detail-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:13px}.payment-row{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.07);font-size:12px}.payment-row:last-child{border-bottom:0}.payment-row small{display:block;color:var(--muted);margin-top:3px}
+  .form-card{padding:20px}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.form-grid .wide{grid-column:1/-1}
+  .products-table{display:grid;gap:9px}.product-entry{display:grid;grid-template-columns:minmax(105px,1fr) 120px minmax(170px,auto);align-items:center;gap:12px;border:1px solid rgba(255,255,255,.09);border-radius:13px;padding:11px;background:rgba(255,255,255,.035)}.product-name{font-size:13px;font-weight:750}.product-price{font-size:10px;color:var(--muted);margin-top:3px}.qty-input{width:100%;border:1px solid rgba(255,255,255,.14);border-radius:9px;padding:9px;background:rgba(8,18,14,.42);color:#fff;text-align:center;outline:none}.qty-tools{display:flex;justify-content:flex-end;gap:5px;flex-wrap:wrap}.qty-tools button{border:1px solid var(--line);border-radius:8px;background:rgba(255,255,255,.07);color:#dcebe2;padding:6px 8px;font-size:10px;font-weight:700}.qty-tools button:hover{background:rgba(91,212,154,.16)}
+  .order-total-box{margin-top:15px;padding:15px;border-radius:15px;background:rgba(91,212,154,.09);border:1px solid rgba(91,212,154,.19);display:flex;justify-content:space-between;align-items:center;gap:12px}.order-total-box span{font-size:12px;color:#c6ddd0}.order-total-box strong{font-size:23px;color:#caffdf}
+  .form-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px;flex-wrap:wrap}
+  .stats-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:16px}.stat-card{padding:16px}.stat-card span{display:block;color:var(--muted);font-size:11px;margin-bottom:9px}.stat-card strong{font-size:clamp(17px,2vw,23px);letter-spacing:-.5px}.stat-card small{display:block;color:#8fa397;font-size:10px;margin-top:5px}
+  .content-card{padding:18px;margin-bottom:15px}.content-card h3{font-size:15px;margin:0 0 14px}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:450px}th,td{text-align:left;padding:11px 9px;border-bottom:1px solid rgba(255,255,255,.08);font-size:12px}th{color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.6px}td:last-child,th:last-child{text-align:right}
+  .settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}.price-row{display:grid;grid-template-columns:1fr minmax(130px,190px);gap:12px;align-items:center;margin:10px 0}.price-row label{font-size:13px;font-weight:700}.price-row small{display:block;color:var(--muted);font-size:10px;margin-top:3px}
+  .customer-card{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px;border-bottom:1px solid rgba(255,255,255,.08)}.customer-card:last-child{border-bottom:0}.avatar{width:36px;height:36px;border-radius:50%;background:rgba(91,212,154,.14);border:1px solid rgba(91,212,154,.2);display:grid;place-items:center;color:#caffdf;font-weight:800}.customer-info{display:flex;align-items:center;gap:10px;min-width:0}.customer-info strong{display:block;font-size:12px}.customer-info small{color:var(--muted);font-size:10px}
+  .toast{position:fixed;right:20px;bottom:20px;max-width:min(390px,calc(100vw - 40px));padding:13px 16px;border-radius:13px;background:#e8fff1;color:#123323;box-shadow:0 12px 40px rgba(0,0,0,.35);font-size:13px;font-weight:700;z-index:20;opacity:0;transform:translateY(10px);pointer-events:none;transition:.2s}.toast.show{opacity:1;transform:translateY(0)}
+  .notice{padding:12px 14px;border:1px solid rgba(245,198,107,.2);background:rgba(245,198,107,.07);color:#f8dfb0;border-radius:12px;font-size:11px;line-height:1.55;margin-bottom:14px}
+  .footer-note{text-align:center;color:#73877c;font-size:10px;margin:25px 0 0}
+  @media(max-width:980px){.orders-layout{grid-template-columns:1fr}.order-list{max-height:360px}.stats-grid{grid-template-columns:repeat(3,1fr)}}
+  @media(max-width:650px){.app{padding:14px 10px 30px}.topbar{align-items:flex-start}.today{font-size:10px;max-width:115px}.nav-wrap{padding:6px}.nav{display:grid;grid-template-columns:repeat(3,1fr)}.nav-btn{padding:10px 5px;font-size:11px}.form-grid,.settings-grid{grid-template-columns:1fr}.form-grid .wide{grid-column:auto}.product-entry{grid-template-columns:1fr 88px}.qty-tools{grid-column:1/-1;justify-content:flex-start}.stats-grid{grid-template-columns:repeat(2,1fr)}.section-head{align-items:flex-start}.section-head .btn{white-space:nowrap}.info-grid{grid-template-columns:1fr 1fr}.orders-panel,.detail-panel,.form-card{padding:13px}.order-total-box strong{font-size:20px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand"><div class="brandmark">🥟</div><div><h1 id="brandTitle">Mi pollería</h1><p>Gestión de pedidos · Retiro en el local</p></div></div>
+    <div class="today" id="todayLabel"></div>
+  </header>
+
+  <div class="nav-wrap"><nav class="nav" aria-label="Secciones principales">
+    <button class="nav-btn active" data-view="orders">📋 Pedidos</button>
+    <button class="nav-btn" data-view="new-order">＋ Nuevo pedido</button>
+    <button class="nav-btn" data-view="products">🥟 Productos y precios</button>
+    <button class="nav-btn" data-view="customers">👥 Clientes</button>
+    <button class="nav-btn" data-view="stats">📊 Estadísticas</button>
+    <button class="nav-btn" data-view="settings">⚙️ Respaldo</button>
+  </nav></div>
+
+  <main>
+    <section class="view active" id="view-orders">
+      <div class="section-head"><div><h2>Pedidos</h2><p>Consultá, organizá y actualizá los pedidos del local.</p></div><button class="btn primary" id="goNewOrder">＋ Crear pedido</button></div>
+      <div class="orders-layout">
+        <section class="glass orders-panel">
+          <h3 class="panel-title">Listado de pedidos</h3>
+          <div class="search-row"><input class="searchbox" id="orderSearch" placeholder="Buscar por cliente o número…" aria-label="Buscar pedidos"></div>
+          <div class="filter-row" id="orderFilters">
+            <button class="filter active" data-filter="todos">Todos</button><button class="filter" data-filter="nuevo">Nuevos</button><button class="filter" data-filter="preparacion">En preparación</button><button class="filter" data-filter="listo">Listos</button><button class="filter" data-filter="entregado">Entregados</button><button class="filter" data-filter="cancelado">Cancelados</button>
+          </div>
+          <div class="order-list" id="orderList"></div>
+        </section>
+        <section class="glass detail-panel" id="orderDetail"><div class="detail-empty"><div><div class="emoji">🥟</div><strong>Seleccioná un pedido</strong><div>Acá vas a ver sus productos, horario, estado y pagos.</div></div></div></section>
+      </div>
+    </section>
+
+    <section class="view" id="view-new-order">
+      <div class="section-head"><div><h2 id="orderFormTitle">Nuevo pedido</h2><p>Completá los datos y agregá las variedades solicitadas.</p></div></div>
+      <section class="glass form-card">
+        <div class="form-grid">
+          <div class="field"><label for="customerName">Nombre del cliente *</label><input id="customerName" maxlength="80" placeholder="Nombre y apellido" list="customerSuggestions" autocomplete="off"><datalist id="customerSuggestions"></datalist></div>
+          <div class="field"><label for="customerPhone">Teléfono</label><input id="customerPhone" maxlength="35" placeholder="Número de contacto" inputmode="tel"></div>
+          <div class="field"><label for="pickupAt">Fecha y hora de retiro *</label><input id="pickupAt" type="datetime-local"></div>
+          <div class="field"><label for="orderNote">Observaciones</label><input id="orderNote" maxlength="250" placeholder="Ej.: retirar por mostrador"></div>
+          <div class="wide"><div class="panel-title" style="margin:5px 0 5px">Detalle de empanadas</div><div class="hint" style="margin-bottom:12px">Ingresá la cantidad en unidades. Los botones +6 y +12 sirven para agregar media docena o una docena. Podés combinar libremente las variedades.</div><div class="products-table" id="productQuantityRows"></div></div>
+        </div>
+        <div class="order-total-box"><div><span>Total de unidades: </span><strong id="unitsTotal" style="font-size:16px">0</strong><div class="hint">El importe se calcula según el precio por docena de cada variedad.</div></div><strong id="orderTotal">$ 0</strong></div>
+        <div class="content-card" style="padding:14px;margin-top:15px;background:rgba(255,255,255,.035)">
+          <h3 style="margin-bottom:10px">Seña inicial (opcional)</h3>
+          <div class="form-grid">
+            <div class="field"><label for="initialPayment">Importe de la seña</label><input id="initialPayment" type="number" min="0" step="1" placeholder="0" inputmode="numeric"></div>
+            <div class="field"><label for="initialMethod">Medio de pago</label><select id="initialMethod"><option value="efectivo">Efectivo</option><option value="transferencia">Transferencia</option></select></div>
+          </div><div class="hint" style="margin-top:8px">Si no recibiste una seña, dejá el importe en cero.</div>
+        </div>
+        <div class="form-actions"><button class="btn" id="cancelOrderForm">Cancelar</button><button class="btn primary" id="saveOrderBtn">Guardar pedido</button></div>
+      </section>
+    </section>
+
+    <section class="view" id="view-products">
+      <div class="section-head"><div><h2>Productos y precios</h2><p>Configurá el precio de la docena para cada variedad.</p></div></div>
+      <section class="glass content-card">
+        <div class="notice">El precio se ingresa por docena. La aplicación calcula automáticamente la media docena y la unidad. Los pedidos ya guardados conservan los precios con los que fueron creados.</div>
+        <div id="priceSettings"></div>
+        <div class="form-actions"><button class="btn primary" id="savePricesBtn">Guardar precios</button></div>
+      </section>
+    </section>
+
+    <section class="view" id="view-customers">
+      <div class="section-head"><div><h2>Clientes</h2><p>Se guardan automáticamente al registrar un pedido.</p></div></div>
+      <section class="glass content-card"><div class="search-row"><input class="searchbox" id="customerSearch" placeholder="Buscar cliente por nombre o teléfono…"></div><div id="customerList"></div></section>
+    </section>
+
+    <section class="view" id="view-stats">
+      <div class="section-head"><div><h2>Estadísticas del día</h2><p id="statsDate"></p></div><button class="btn" id="refreshStats">Actualizar</button></div>
+      <div class="stats-grid" id="statsGrid"></div>
+      <section class="glass content-card"><h3>Unidades vendidas por variedad · hoy</h3><div class="table-wrap"><table><thead><tr><th>Variedad</th><th>Unidades</th><th>Equivalencia</th></tr></thead><tbody id="varietyStats"></tbody></table></div></section>
+      <section class="glass content-card"><h3>Medios de pago recibidos · hoy</h3><div class="table-wrap"><table><thead><tr><th>Medio</th><th>Importe recibido</th></tr></thead><tbody id="paymentStats"></tbody></table></div></section>
+    </section>
+
+    <section class="view" id="view-settings">
+      <div class="section-head"><div><h2>Respaldo y configuración</h2><p>Protegé tus datos y guardá una copia fuera del navegador.</p></div></div>
+      <div class="settings-grid">
+        <section class="glass content-card"><h3>Nombre del negocio</h3><div class="field"><label for="businessName">Nombre que aparece en la aplicación</label><input id="businessName" maxlength="60" placeholder="Mi pollería"></div><div class="form-actions"><button class="btn primary" id="saveBusinessName">Guardar nombre</button></div></section>
+        <section class="glass content-card"><h3>Copias de seguridad</h3><p class="hint">Exportá todos los pedidos, clientes y precios a un archivo JSON. Guardalo en un lugar seguro. Para recuperar los datos, importá una copia anterior.</p><div class="form-actions" style="justify-content:flex-start"><button class="btn primary" id="exportBackup">⬇ Exportar copia</button><button class="btn" id="importBackupBtn">⬆ Importar copia</button><input type="file" id="importBackupFile" accept=".json,application/json" class="hidden"></div></section>
+      </div>
+      <section class="glass content-card"><h3>Información importante</h3><p class="hint">Los datos se guardan en IndexedDB dentro de este perfil de Google Chrome. No se envían a Internet. Usá siempre el mismo archivo y perfil de Chrome, y exportá copias de seguridad periódicas. Borrar los datos del sitio o del navegador puede eliminar la información guardada.</p></section>
+      <section class="glass content-card"><h3>Zona de cuidado</h3><p class="hint">Esta acción elimina pedidos, clientes y precios guardados en esta aplicación. Antes de continuar, exportá una copia de seguridad.</p><button class="btn danger" id="resetData">Eliminar todos los datos</button></section>
+    </section>
+  </main>
+  <p class="footer-note">Aplicación local · Los datos permanecen en este navegador</p>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+'use strict';
+
+// ============================================================
+// CONFIGURACIÓN Y BASE DE DATOS LOCAL (IndexedDB)
+// ============================================================
+const DB_NAME = 'PolleriaPedidosDB';
+const DB_VERSION = 1;
+const STORES = { orders: 'orders', customers: 'customers', settings: 'settings' };
+const VARIETIES = [
+  { id: 'carne', name: 'Carne', emoji: '🥩' },
+  { id: 'pollo', name: 'Pollo', emoji: '🍗' },
+  { id: 'mondongo', name: 'Mondongo', emoji: '🍲' },
+  { id: 'sfijas', name: 'Sfijas', emoji: '🥟' }
+];
+const DEFAULT_SETTINGS = { key: 'main', businessName: 'Mi pollería', prices: { carne: 0, pollo: 0, mondongo: 0, sfijas: 0 }, nextOrderNumber: 1 };
+const STATUS_LABELS = { nuevo: 'Nuevo', preparacion: 'En preparación', listo: 'Listo para retirar', entregado: 'Entregado', cancelado: 'Cancelado' };
+const moneyFormat = new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS', maximumFractionDigits: 0 });
+let db;
+let allOrders = [];
+let allCustomers = [];
+let settings = structuredClone(DEFAULT_SETTINGS);
+let selectedOrderId = null;
+let currentFilter = 'todos';
+let editingOrderId = null;
+let formPrices = null;
+let toastTimer;
+
+function money(value) { return moneyFormat.format(Math.round(Number(value) || 0)); }
+function localDateTimeValue(date = new Date()) {
+  const d = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
+  return d.toISOString().slice(0, 16);
+}
+function formatDateTime(value) {
+  if (!value) return 'Sin horario';
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return 'Fecha no válida';
+  return new Intl.DateTimeFormat('es-AR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }).format(d);
+}
+function formatDate(value) {
+  return new Intl.DateTimeFormat('es-AR', { day: '2-digit', month: 'long', year: 'numeric' }).format(value);
+}
+function dateKey(value = new Date()) {
+  const d = value instanceof Date ? value : new Date(value);
+  if (Number.isNaN(d.getTime())) return '';
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+function todayKey() { return dateKey(new Date());
+}
+function escapeHTML(value) {
+  return String(value ?? '').replace(/[&<>"']/g, ch => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[ch]);
+}
+function uid() { return globalThis.crypto?.randomUUID ? crypto.randomUUID() : `id-${Date.now()}-${Math.random().toString(16).slice(2)}`; }
+function showToast(message) {
+  const el = document.getElementById('toast'); el.textContent = message; el.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 2900);
+}
+function requestPromise(request) { return new Promise((resolve, reject) => { request.onsuccess = () => resolve(request.result); request.onerror = () => reject(request.error); }); }
+function transactionDone(tx) { return new Promise((resolve, reject) => { tx.oncomplete = () => resolve(); tx.onerror = () => reject(tx.error); tx.onabort = () => reject(tx.error || new Error('Transacción cancelada')); }); }
+function openDatabase() {
+  return new Promise((resolve, reject) => {
+    if (!('indexedDB' in window)) { reject(new Error('Este navegador no permite usar IndexedDB. Abrí el archivo con una versión actualizada de Google Chrome.')); return; }
+    const request = indexedDB.open(DB_NAME, DB_VERSION);
+    request.onupgradeneeded = () => {
+      const database = request.result;
+      if (!database.objectStoreNames.contains(STORES.orders)) database.createObjectStore(STORES.orders, { keyPath: 'id' });
+      if (!database.objectStoreNames.contains(STORES.customers)) database.createObjectStore(STORES.customers, { keyPath: 'id' });
+      if (!database.objectStoreNames.contains(STORES.settings)) database.createObjectStore(STORES.settings, { keyPath: 'key' });
+    };
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error || new Error('No se pudo abrir la base de datos.'));
+    request.onblocked = () => reject(new Error('La base de datos está ocupada por otra pestaña. Cerrá otras pestañas de esta aplicación y volvé a intentar.'));
+  });
+}
+async function dbGetAll(storeName) { const tx = db.transaction(storeName, 'readonly'); const result = await requestPromise(tx.objectStore(storeName).getAll()); await transactionDone(tx); return result; }
+async function dbGet(storeName, key) { const tx = db.transaction(storeName, 'readonly'); const result = await requestPromise(tx.objectStore(storeName).get(key)); await transactionDone(tx); return result; }
+async function dbPut(storeName, value) { const tx = db.transaction(storeName, 'readwrite'); tx.objectStore(storeName).put(value); await transactionDone(tx); }
+async function loadData() {
+  const [orders, customers, savedSettings] = await Promise.all([dbGetAll(STORES.orders), dbGetAll(STORES.customers), dbGet(STORES.settings, 'main')]);
+  allOrders = orders.sort((a,b) => new Date(b.createdAt) - new Date(a.createdAt));
+  allCustomers = customers.sort((a,b) => a.name.localeCompare(b.name, 'es'));
+  settings = { ...structuredClone(DEFAULT_SETTINGS), ...(savedSettings || {}), prices: { ...DEFAULT_SETTINGS.prices, ...(savedSettings?.prices || {}) } };
+  document.getElementById('brandTitle').textContent = settings.businessName || 'Mi pollería';
+}
+async function saveSettings() { await dbPut(STORES.settings, settings); }
+
+// ============================================================
+// NAVEGACIÓN
+// ============================================================
+function switchView(name) {
+  document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === `view-${name}`));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.view === name));
+  if (name === 'orders') renderOrders();
+  if (name === 'products') renderPriceSettings();
+  if (name === 'customers') renderCustomers();
+  if (name === 'stats') renderStats();
+  if (name === 'settings') document.getElementById('businessName').value = settings.businessName || '';
+}
+document.querySelectorAll('.nav-btn').forEach(button => button.addEventListener('click', () => switchView(button.dataset.view)));
+document.getElementById('goNewOrder').addEventListener('click', () => startNewOrder());
+
+// ============================================================
+// PEDIDOS: CÁLCULOS Y FORMULARIO
+// ============================================================
+function calculateOrder(lines, priceTable = settings.prices) {
+  let numerator = 0; let units = 0;
+  for (const variety of VARIETIES) {
+    const quantity = Math.max(0, Math.trunc(Number(lines?.[variety.id]) || 0));
+    numerator += (Math.max(0, Math.trunc(Number(priceTable[variety.id]) || 0)) * quantity);
+    units += quantity;
+  }
+  // Precio por docena * unidades / 12; se redondea el total final al peso más cercano.
+  return { units, total: Math.round(numerator / 12) };
+}
+function getCurrentFormLines() {
+  const lines = {};
+  VARIETIES.forEach(v => { lines[v.id] = Math.max(0, Math.trunc(Number(document.getElementById(`qty-${v.id}`).value) || 0)); });
+  return lines;
+}
+function renderQuantityRows(lines = {}) {
+  const host = document.getElementById('productQuantityRows');
+  host.innerHTML = VARIETIES.map(v => `
+    <div class="product-entry">
+      <div><div class="product-name">${v.emoji} ${v.name}</div><div class="product-price">Docena: ${money((formPrices || settings.prices)[v.id])} · Unidad aprox.: ${money((formPrices || settings.prices)[v.id] / 12)}</div></div>
+      <div class="field"><label for="qty-${v.id}">Unidades</label><input class="qty-input" id="qty-${v.id}" type="number" min="0" step="1" value="${Math.max(0, Math.trunc(Number(lines[v.id]) || 0))}" inputmode="numeric"></div>
+      <div class="qty-tools"><button type="button" data-add="${v.id}" data-qty="1">+1</button><button type="button" data-add="${v.id}" data-qty="6">+6</button><button type="button" data-add="${v.id}" data-qty="12">+12</button><button type="button" data-add="${v.id}" data-qty="-1">−1</button></div>
+    </div>`).join('');
+  host.querySelectorAll('input').forEach(input => input.addEventListener('input', updateOrderFormTotal));
+  host.querySelectorAll('button[data-add]').forEach(button => button.addEventListener('click', () => {
+    const input = document.getElementById(`qty-${button.dataset.add}`);
+    input.value = Math.max(0, Math.trunc(Number(input.value) || 0) + Number(button.dataset.qty)); updateOrderFormTotal();
+  }));
+  updateOrderFormTotal();
+}
+function updateOrderFormTotal() {
+  const result = calculateOrder(getCurrentFormLines(), formPrices || settings.prices);
+  document.getElementById('unitsTotal').textContent = result.units;
+  document.getElementById('orderTotal').textContent = money(result.total);
+}
+function setDefaultPickup() {
+  const date = new Date(Date.now() + 60 * 60 * 1000);
+  document.getElementById('pickupAt').value = localDateTimeValue(date);
+}
+function startNewOrder(order = null) {
+  editingOrderId = order?.id || null;
+  formPrices = order?.prices ? { ...order.prices } : { ...settings.prices };
+  document.getElementById('orderFormTitle').textContent = order ? `Editar pedido ${order.number}` : 'Nuevo pedido';
+  document.getElementById('customerName').value = order?.customerName || '';
+  document.getElementById('customerPhone').value = order?.customerPhone || '';
+  document.getElementById('pickupAt').value = order?.pickupAt ? localDateTimeValue(new Date(order.pickupAt)) : '';
+  if (!order) setDefaultPickup();
+  document.getElementById('orderNote').value = order?.note || '';
+  document.getElementById('initialPayment').value = '';
+  document.getElementById('initialPayment').disabled = !!order;
+  document.getElementById('initialMethod').disabled = !!order;
+  document.getElementById('initialPayment').placeholder = order ? 'Los pagos se agregan desde el pedido' : '0';
+  document.getElementById('saveOrderBtn').textContent = order ? 'Guardar cambios' : 'Guardar pedido';
+  renderQuantityRows(order?.lines || {});
+  renderCustomerSuggestions();
+  switchView('new-order');
+}
+document.getElementById('cancelOrderForm').addEventListener('click', () => { editingOrderId = null; switchView('orders'); });
+document.getElementById('saveOrderBtn').addEventListener('click', async () => {
+  try {
+    const customerName = document.getElementById('customerName').value.trim();
+    const customerPhone = document.getElementById('customerPhone').value.trim();
+    const pickupAtValue = document.getElementById('pickupAt').value;
+    if (!customerName) { showToast('Ingresá el nombre del cliente.'); document.getElementById('customerName').focus(); return; }
+    if (!pickupAtValue || Number.isNaN(new Date(pickupAtValue).getTime())) { showToast('Indicá la fecha y hora de retiro.'); return; }
+    const lines = getCurrentFormLines();
+    const result = calculateOrder(lines, formPrices || settings.prices);
+    if (result.units === 0) { showToast('Agregá al menos una empanada al pedido.'); return; }
+    const usedWithoutPrice = VARIETIES.filter(v => lines[v.id] > 0 && !(Number((formPrices || settings.prices)[v.id]) > 0));
+    if (usedWithoutPrice.length) { showToast(`Configurá el precio por docena de: ${usedWithoutPrice.map(v => v.name).join(', ')}.`); return; }
+    let existing = editingOrderId ? allOrders.find(o => o.id === editingOrderId) : null;
+    const paid = existing ? sumPayments(existing.payments) : 0;
+    if (existing && result.total < paid) { showToast('El total no puede ser menor que los pagos ya registrados.'); return; }
+    const initialPayment = existing ? 0 : Math.max(0, Math.round(Number(document.getElementById('initialPayment').value) || 0));
+    if (initialPayment > result.total) { showToast('La seña no puede superar el total del pedido.'); return; }
+    const payments = existing ? [...(existing.payments || [])] : [];
+    if (initialPayment > 0) payments.push({ id: uid(), amount: initialPayment, method: document.getElementById('initialMethod').value, date: new Date().toISOString(), note: 'Seña inicial' });
+    const now = new Date().toISOString();
+    let number = existing?.number;
+    if (!existing) {
+      number = String(settings.nextOrderNumber).padStart(4, '0'); settings.nextOrderNumber += 1; await saveSettings();
+    }
+    const order = {
+      id: existing?.id || uid(), number, customerName, customerPhone,
+      pickupAt: new Date(pickupAtValue).toISOString(), note: document.getElementById('orderNote').value.trim(),
+      lines, prices: { ...(formPrices || settings.prices) }, units: result.units, total: result.total, payments,
+      status: existing?.status || 'nuevo', createdAt: existing?.createdAt || now, updatedAt: now
+    };
+    await dbPut(STORES.orders, order);
+    await upsertCustomer(customerName, customerPhone);
+    await loadData();
+    selectedOrderId = order.id; editingOrderId = null;
+    switchView('orders'); showToast(existing ? 'Pedido actualizado.' : 'Pedido guardado correctamente.');
+  } catch (error) { console.error(error); showToast(`No se pudo guardar: ${error.message}`); }
+});
+async function upsertCustomer(name, phone) {
+  const normalized = name.trim().toLocaleLowerCase('es');
+  const existing = allCustomers.find(c => c.name.trim().toLocaleLowerCase('es') === normalized);
+  if (existing) { existing.name = name; if (phone) existing.phone = phone; existing.updatedAt = new Date().toISOString(); await dbPut(STORES.customers, existing); }
+  else await dbPut(STORES.customers, { id: uid(), name, phone, createdAt: new Date().toISOString() });
+}
+function renderCustomerSuggestions() {
+  document.getElementById('customerSuggestions').innerHTML = allCustomers.map(c => `<option value="${escapeHTML(c.name)}">${escapeHTML(c.phone || '')}</option>`).join('');
+}
+document.getElementById('customerName').addEventListener('change', () => {
+  const name = document.getElementById('customerName').value.trim().toLocaleLowerCase('es');
+  const match = allCustomers.find(c => c.name.toLocaleLowerCase('es') === name);
+  if (match && !document.getElementById('customerPhone').value) document.getElementById('customerPhone').value = match.phone || '';
+});
+
+// ============================================================
+// LISTADO Y DETALLE DE PEDIDOS
+// ============================================================
+function sumPayments(payments = []) { return payments.reduce((sum, p) => sum + (Number(p.amount) || 0), 0); }
+function paymentState(order) {
+  const paid = sumPayments(order.payments);
+  if (paid >= order.total) return { label: 'Pagado', className: 'paid' };
+  if (paid > 0) return { label: 'Pago parcial', className: 'partial' };
+  return { label: 'Pendiente', className: 'pending' };
+}
+function orderPreview(order) {
+  return VARIETIES.filter(v => Number(order.lines?.[v.id]) > 0).map(v => `${order.lines[v.id]} ${v.name.toLowerCase()}`).join(' · ');
+}
+function renderOrders() {
+  const query = document.getElementById('orderSearch').value.trim().toLocaleLowerCase('es');
+  const orders = allOrders.filter(o => {
+    const matchFilter = currentFilter === 'todos' || o.status === currentFilter;
+    const matchSearch = !query || `${o.customerName} ${o.customerPhone || ''} ${o.number}`.toLocaleLowerCase('es').includes(query);
+    return matchFilter && matchSearch;
+  });
+  document.querySelectorAll('.filter').forEach(b => b.classList.toggle('active', b.dataset.filter === currentFilter));
+  const host = document.getElementById('orderList');
+  if (!orders.length) host.innerHTML = `<div class="empty"><strong>No hay pedidos para mostrar</strong>${allOrders.length ? 'Probá con otro filtro o búsqueda.' : 'Cuando registres un pedido, aparecerá en esta lista.'}</div>`;
+  else host.innerHTML = orders.map(o => `
+    <button class="order-card ${o.id === selectedOrderId ? 'selected' : ''}" data-order-id="${escapeHTML(o.id)}">
+      <div class="order-card-top"><span class="order-name">${escapeHTML(o.customerName)}</span><span class="order-number">#${escapeHTML(o.number)}</span></div>
+      <div class="order-preview">${escapeHTML(orderPreview(o) || 'Sin detalle')}</div>
+      <div class="order-card-bottom"><span class="status ${escapeHTML(o.status)}">${escapeHTML(STATUS_LABELS[o.status] || o.status)}</span><span class="order-amount">${money(o.total)}</span></div>
+      <div class="order-card-bottom" style="margin-top:8px"><span class="order-time">Retiro: ${formatDateTime(o.pickupAt)}</span><span class="pay-status ${paymentState(o).className}">${paymentState(o).label}</span></div>
+    </button>`).join('');
+  host.querySelectorAll('[data-order-id]').forEach(button => button.addEventListener('click', () => { selectedOrderId = button.dataset.orderId; renderOrders(); renderOrderDetail(); }));
+  if (selectedOrderId && !allOrders.some(o => o.id === selectedOrderId)) selectedOrderId = null;
+  renderOrderDetail();
+}
+document.getElementById('orderSearch').addEventListener('input', renderOrders);
+document.querySelectorAll('.filter').forEach(button => button.addEventListener('click', () => { currentFilter = button.dataset.filter; renderOrders(); }));
+function renderOrderDetail() {
+  const host = document.getElementById('orderDetail');
+  const order = allOrders.find(o => o.id === selectedOrderId);
+  if (!order) { host.innerHTML = `<div class="detail-empty"><div><div class="emoji">🥟</div><strong>Seleccioná un pedido</strong><div>Acá vas a ver sus productos, horario, estado y pagos.</div></div></div>`; return; }
+  const paid = sumPayments(order.payments); const balance = Math.max(0, order.total - paid); const payState = paymentState(order);
+  const linesHTML = VARIETIES.filter(v => Number(order.lines?.[v.id]) > 0).map(v => {
+    const amount = (Number(order.lines[v.id]) * Number(order.prices?.[v.id] ?? settings.prices[v.id])) / 12;
+    return `<div class="detail-line"><span>${v.emoji} ${v.name} × ${order.lines[v.id]}</span><span>${money(amount)}</span></div>`;
+  }).join('');
+  const paymentHTML = (order.payments || []).length ? order.payments.slice().sort((a,b) => new Date(b.date)-new Date(a.date)).map(p => `<div class="payment-row"><div><strong>${money(p.amount)} · ${p.method === 'transferencia' ? 'Transferencia' : 'Efectivo'}</strong><small>${formatDateTime(p.date)}${p.note ? ` · ${escapeHTML(p.note)}` : ''}</small></div></div>`).join('') : `<div class="hint">Todavía no se registraron pagos.</div>`;
+  const canCancel = paid === 0 && order.status !== 'cancelado' && order.status !== 'entregado';
+  host.innerHTML = `
+    <div class="detail-header"><div><h3>${escapeHTML(order.customerName)} <span class="muted" style="font-size:12px">#${escapeHTML(order.number)}</span></h3><p>Creado: ${formatDateTime(order.createdAt)}</p></div><span class="status ${escapeHTML(order.status)}">${escapeHTML(STATUS_LABELS[order.status] || order.status)}</span></div>
+    <div class="detail-block"><h4>Datos del retiro</h4><div class="info-grid"><div class="info-cell"><strong>Fecha y hora</strong>${formatDateTime(order.pickupAt)}</div><div class="info-cell"><strong>Teléfono</strong>${escapeHTML(order.customerPhone || 'No registrado')}</div></div>${order.note ? `<div class="info-cell" style="margin-top:11px"><strong>Observaciones</strong>${escapeHTML(order.note)}</div>` : ''}</div>
+    <div class="detail-block"><h4>Detalle del pedido</h4>${linesHTML}<div class="detail-line"><span>Unidades totales</span><span>${order.units}</span></div><div class="detail-line total-line"><span>Total</span><span>${money(order.total)}</span></div></div>
+    <div class="detail-block"><h4>Control de pagos</h4><div class="detail-line"><span>Total del pedido</span><span>${money(order.total)}</span></div><div class="detail-line"><span>Pagado</span><span style="color:#a9f4c9">${money(paid)}</span></div><div class="detail-line total-line"><span>Saldo pendiente</span><span>${money(balance)}</span></div><div style="margin:9px 0"><span class="pay-status ${payState.className}">${payState.label}</span></div><div style="margin-top:11px">${paymentHTML}</div>
+      ${balance > 0 && order.status !== 'cancelado' ? `<div class="form-grid" style="margin-top:15px"><div class="field"><label for="paymentAmount">Registrar pago</label><input id="paymentAmount" type="number" min="1" max="${balance}" step="1" placeholder="Importe" inputmode="numeric"></div><div class="field"><label for="paymentMethod">Medio de pago</label><select id="paymentMethod"><option value="efectivo">Efectivo</option><option value="transferencia">Transferencia</option></select></div><div class="field wide"><label for="paymentNote">Nota (opcional)</label><input id="paymentNote" maxlength="100" placeholder="Ej.: seña"></div></div><div class="form-actions" style="justify-content:flex-start"><button class="btn primary" id="addPaymentBtn">Registrar pago</button></div>` : ''}
+    </div>
+    <div class="detail-block"><h4>Estado del pedido</h4><div class="detail-actions">
+      ${order.status !== 'preparacion' && !['entregado','cancelado'].includes(order.status) ? `<button class="btn small" data-set-status="preparacion">En preparación</button>` : ''}
+      ${order.status !== 'listo' && !['entregado','cancelado'].includes(order.status) ? `<button class="btn small" data-set-status="listo">Marcar listo</button>` : ''}
+      ${order.status !== 'entregado' && order.status !== 'cancelado' ? `<button class="btn small" data-set-status="entregado">Entregado</button>` : ''}
+      ${canCancel ? `<button class="btn small danger" data-set-status="cancelado">Cancelar pedido</button>` : ''}
+      ${order.status !== 'cancelado' && order.status !== 'entregado' ? `<button class="btn small" id="editOrderBtn">Editar pedido</button>` : ''}
+    </div>${order.status === 'cancelado' ? '<p class="hint" style="margin-top:10px">Pedido cancelado. Se conserva en el historial.</p>' : ''}${order.status === 'entregado' ? '<p class="hint" style="margin-top:10px">Pedido marcado como entregado.</p>' : ''}</div>`;
+  host.querySelectorAll('[data-set-status]').forEach(button => button.addEventListener('click', () => updateOrderStatus(order.id, button.dataset.setStatus)));
+  document.getElementById('editOrderBtn')?.addEventListener('click', () => startNewOrder(order));
+  document.getElementById('addPaymentBtn')?.addEventListener('click', () => addPayment(order.id));
+}
+async function updateOrderStatus(orderId, status) {
+  const order = allOrders.find(o => o.id === orderId); if (!order) return;
+  if (status === 'cancelado' && sumPayments(order.payments) > 0) { showToast('No se puede cancelar un pedido con pagos registrados.'); return; }
+  const labels = { entregado: 'marcar como entregado', cancelado: 'cancelar' };
+  if (labels[status] && !confirm(`¿Confirmás ${labels[status]} el pedido #${order.number}?`)) return;
+  order.status = status; order.updatedAt = new Date().toISOString();
+  try { await dbPut(STORES.orders, order); await loadData(); renderOrders(); showToast(`Pedido actualizado: ${STATUS_LABELS[status]}.`); }
+  catch (error) { showToast(`No se pudo actualizar: ${error.message}`); }
+}
+async function addPayment(orderId) {
+  const order = allOrders.find(o => o.id === orderId); if (!order) return;
+  const amount = Math.round(Number(document.getElementById('paymentAmount')?.value) || 0);
+  const method = document.getElementById('paymentMethod')?.value || 'efectivo';
+  const note = document.getElementById('paymentNote')?.value.trim() || '';
+  const balance = order.total - sumPayments(order.payments);
+  if (amount <= 0) { showToast('Ingresá un importe válido.'); return; }
+  if (amount > balance) { showToast(`El importe supera el saldo pendiente de ${money(balance)}.`); return; }
+  order.payments = [...(order.payments || []), { id: uid(), amount, method, note, date: new Date().toISOString() }];
+  order.updatedAt = new Date().toISOString();
+  try { await dbPut(STORES.orders, order); await loadData(); renderOrders(); showToast('Pago registrado correctamente.'); }
+  catch (error) { showToast(`No se pudo registrar el pago: ${error.message}`); }
+}
+
+// ============================================================
+// PRODUCTOS Y PRECIOS
+// ============================================================
+function renderPriceSettings() {
+  document.getElementById('priceSettings').innerHTML = VARIETIES.map(v => `
+    <div class="price-row"><div><label for="price-${v.id}">${v.emoji} ${v.name}</label><small>Media docena: ${money((Number(settings.prices[v.id]) || 0) / 2)} · Unidad: ${money((Number(settings.prices[v.id]) || 0) / 12)}</small></div><div class="field"><input id="price-${v.id}" type="number" min="0" step="1" value="${Math.max(0, Number(settings.prices[v.id]) || 0)}" placeholder="Precio por docena" inputmode="numeric"></div></div>`).join('');
+}
+document.getElementById('savePricesBtn').addEventListener('click', async () => {
+  const prices = {};
+  for (const v of VARIETIES) {
+    const input = document.getElementById(`price-${v.id}`); const value = Number(input.value);
+    if (!Number.isFinite(value) || value < 0 || !Number.isInteger(value)) { showToast(`Ingresá un precio entero válido para ${v.name}.`); input.focus(); return; }
+    prices[v.id] = value;
+  }
+  settings.prices = prices;
+  try { await saveSettings(); renderPriceSettings(); showToast('Precios guardados.'); }
+  catch (error) { showToast(`No se pudieron guardar los precios: ${error.message}`); }
+});
+
+// ============================================================
+// CLIENTES
+// ============================================================
+function renderCustomers() {
+  const query = document.getElementById('customerSearch').value.trim().toLocaleLowerCase('es');
+  const filtered = allCustomers.filter(c => `${c.name} ${c.phone || ''}`.toLocaleLowerCase('es').includes(query));
+  const host = document.getElementById('customerList');
+  if (!filtered.length) { host.innerHTML = `<div class="empty"><strong>No hay clientes para mostrar</strong>${allCustomers.length ? 'Probá con otra búsqueda.' : 'Los clientes se agregarán automáticamente al guardar pedidos.'}</div>`; return; }
+  host.innerHTML = filtered.map(c => {
+    const count = allOrders.filter(o => o.customerName.toLocaleLowerCase('es') === c.name.toLocaleLowerCase('es')).length;
+    return `<div class="customer-card"><div class="customer-info"><div class="avatar">${escapeHTML(c.name.charAt(0).toUpperCase())}</div><div><strong>${escapeHTML(c.name)}</strong><small>${escapeHTML(c.phone || 'Sin teléfono')} · ${count} pedido(s)</small></div></div><button class="btn small" data-customer-search="${escapeHTML(c.name)}">Ver pedidos</button></div>`;
+  }).join('');
+  host.querySelectorAll('[data-customer-search]').forEach(button => button.addEventListener('click', () => {
+    switchView('orders'); document.getElementById('orderSearch').value = button.dataset.customerSearch; currentFilter = 'todos'; renderOrders();
+  }));
+}
+document.getElementById('customerSearch').addEventListener('input', renderCustomers);
+
+// ============================================================
+// ESTADÍSTICAS DEL DÍA
+// ============================================================
+function renderStats() {
+  const today = todayKey();
+  document.getElementById('statsDate').textContent = formatDate(new Date());
+  const activeToday = allOrders.filter(o => o.status !== 'cancelado' && dateKey(o.createdAt) === today);
+  const units = activeToday.reduce((sum,o) => sum + (Number(o.units) || 0), 0);
+  const sales = activeToday.reduce((sum,o) => sum + (Number(o.total) || 0), 0);
+  const activeOrders = allOrders.filter(o => o.status !== 'cancelado');
+  const received = activeOrders.reduce((sum,o) => sum + (o.payments || []).filter(p => dateKey(p.date) === today).reduce((s,p) => s + Number(p.amount || 0),0), 0);
+  const outstanding = activeToday.reduce((sum,o) => sum + Math.max(0, Number(o.total) - sumPayments(o.payments)), 0);
+  const stats = [
+    ['Pedidos', activeToday.length, 'Pedidos creados hoy'], ['Unidades', units, 'Empanadas en pedidos de hoy'], ['Ventas', money(sales), 'Total de pedidos de hoy'], ['Cobrado hoy', money(received), 'Pagos recibidos hoy'], ['Saldo pendiente', money(outstanding), 'Saldo de pedidos de hoy']
+  ];
+  document.getElementById('statsGrid').innerHTML = stats.map(s => `<div class="glass stat-card"><span>${s[0]}</span><strong>${s[1]}</strong><small>${s[2]}</small></div>`).join('');
+  document.getElementById('varietyStats').innerHTML = VARIETIES.map(v => {
+    const count = activeToday.reduce((sum,o) => sum + Number(o.lines?.[v.id] || 0),0);
+    return `<tr><td>${v.emoji} ${v.name}</td><td>${count}</td><td>${(count/12).toLocaleString('es-AR',{maximumFractionDigits:2})} docenas</td></tr>`;
+  }).join('');
+  const receivedByMethod = { efectivo: 0, transferencia: 0 };
+  activeOrders.forEach(o => (o.payments || []).filter(p => dateKey(p.date) === today).forEach(p => { if (p.method === 'transferencia') receivedByMethod.transferencia += Number(p.amount)||0; else receivedByMethod.efectivo += Number(p.amount)||0; }));
+  document.getElementById('paymentStats').innerHTML = `<tr><td>💵 Efectivo</td><td>${money(receivedByMethod.efectivo)}</td></tr><tr><td>🏦 Transferencia</td><td>${money(receivedByMethod.transferencia)}</td></tr>`;
+}
+document.getElementById('refreshStats').addEventListener('click', renderStats);
+
+// ============================================================
+// CONFIGURACIÓN Y COPIAS DE SEGURIDAD
+// ============================================================
+document.getElementById('saveBusinessName').addEventListener('click', async () => {
+  const name = document.getElementById('businessName').value.trim() || 'Mi pollería';
+  settings.businessName = name;
+  try { await saveSettings(); document.getElementById('brandTitle').textContent = name; showToast('Nombre guardado.'); }
+  catch (error) { showToast(`No se pudo guardar: ${error.message}`); }
+});
+document.getElementById('exportBackup').addEventListener('click', async () => {
+  try {
+    await loadData();
+    const backup = { app: 'PolleriaPedidos', schemaVersion: 1, exportedAt: new Date().toISOString(), settings, orders: allOrders, customers: allCustomers };
+    const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob); const link = document.createElement('a');
+    link.href = url; link.download = `respaldo-polleria-${todayKey()}.json`; document.body.appendChild(link); link.click(); link.remove(); URL.revokeObjectURL(url);
+    showToast('Copia de seguridad descargada.');
+  } catch (error) { showToast(`No se pudo exportar: ${error.message}`); }
+});
+document.getElementById('importBackupBtn').addEventListener('click', () => document.getElementById('importBackupFile').click());
+document.getElementById('importBackupFile').addEventListener('change', async event => {
+  const file = event.target.files?.[0]; if (!file) return;
+  try {
+    const backup = JSON.parse(await file.text());
+    if (backup.app !== 'PolleriaPedidos' || backup.schemaVersion !== 1 || !Array.isArray(backup.orders) || !Array.isArray(backup.customers) || !backup.settings) throw new Error('El archivo no parece ser una copia válida de esta aplicación.');
+    if (!confirm(`La copia contiene ${backup.orders.length} pedidos y ${backup.customers.length} clientes. Al restaurarla se reemplazarán los datos actuales. ¿Continuar?`)) return;
+    const tx = db.transaction([STORES.orders, STORES.customers, STORES.settings], 'readwrite');
+    const ordersStore = tx.objectStore(STORES.orders); const customersStore = tx.objectStore(STORES.customers); const settingsStore = tx.objectStore(STORES.settings);
+    ordersStore.clear(); customersStore.clear(); settingsStore.clear();
+    backup.orders.forEach(o => { if (o && typeof o.id === 'string' && typeof o.number === 'string') ordersStore.put(o); });
+    backup.customers.forEach(c => { if (c && typeof c.id === 'string' && typeof c.name === 'string') customersStore.put(c); });
+    const safeSettings = { ...structuredClone(DEFAULT_SETTINGS), ...backup.settings, key: 'main', prices: { ...DEFAULT_SETTINGS.prices, ...(backup.settings.prices || {}) } };
+    settingsStore.put(safeSettings);
+    await transactionDone(tx); await loadData(); selectedOrderId = null; renderOrders(); showToast('Copia restaurada correctamente.');
+  } catch (error) { console.error(error); showToast(`No se pudo importar: ${error.message}`); }
+  finally { event.target.value = ''; }
+});
+document.getElementById('resetData').addEventListener('click', async () => {
+  const first = confirm('¿Seguro que querés eliminar todos los pedidos, clientes y precios? Esta acción no se puede deshacer.');
+  if (!first) return;
+  const second = confirm('Confirmación final: se borrarán todos los datos guardados de esta aplicación. ¿Continuar?');
+  if (!second) return;
+  try {
+    const tx = db.transaction([STORES.orders, STORES.customers, STORES.settings], 'readwrite');
+    tx.objectStore(STORES.orders).clear(); tx.objectStore(STORES.customers).clear(); tx.objectStore(STORES.settings).put(structuredClone(DEFAULT_SETTINGS));
+    await transactionDone(tx); await loadData(); selectedOrderId = null; currentFilter = 'todos'; switchView('orders'); showToast('Se eliminaron los datos.');
+  } catch (error) { showToast(`No se pudieron eliminar los datos: ${error.message}`); }
+});
+
+// ============================================================
+// INICIO
+// ============================================================
+async function initialize() {
+  document.getElementById('todayLabel').textContent = new Intl.DateTimeFormat('es-AR', { weekday: 'long', day: '2-digit', month: 'long' }).format(new Date());
+  try {
+    db = await openDatabase();
+    db.onversionchange = () => { db.close(); showToast('La base de datos se actualizó. Recargá esta pestaña.'); };
+    if (!(await dbGet(STORES.settings, 'main'))) await saveSettings();
+    await loadData();
+    renderOrders();
+  } catch (error) {
+    console.error(error);
+    document.querySelector('main').innerHTML = `<section class="glass content-card"><h2>No se pudo iniciar la aplicación</h2><p>${escapeHTML(error.message)}</p><p class="hint">Abrí este archivo en una versión actualizada de Google Chrome. No uses el modo incógnito. Si el problema continúa, probá guardar el HTML en una carpeta local y abrirlo nuevamente.</p></section>`;
+  }
+}
+initialize();
+</script>
+</body>
+</html>
